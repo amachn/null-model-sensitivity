@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304384.bcm11
+Host:            n075
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P14 / HTT_H3K4me3
+A: data/inputs/P14/Htt_ChIPSeq.downsample_30000000.filtered_p1e3.merged_peaks.any_2_samples.final.non_blacklisted.bed
+B: data/inputs/P14/H3K4me3_Striata.bed
+Chromatin: data/reference/mm10/ENCFF252YVM.bed
+Mappability: data/reference/mm10/mm10-blacklist.v2.bed
+Genome: mm10
+Cores: 16
+Started: Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N    Observed Expected log2FC Z-score P-value     Runtime            
+---------------------------------------------------------------------------------------------
+Baseline                9624 1811     362.75   2.3198 77.80   0.000999001 10.41 s            
+Mappability             9624 1811     390.30   2.2141 71.96   0.000999001 32.24 s            
+GC                      9624 1811     327.13   2.4688 82.54   0.000999001 114.96 s (1.92 min)
+Chromatin               9624 1811     466.46   1.9570 66.19   0.000999001 49.34 s            
+Mappability + GC        9624 1811     342.21   2.4038 79.17   0.000999001 165.03 s (2.75 min)
+Mappability + Chromatin 9624 1811     483.46   1.9053 67.65   0.000999001 77.24 s (1.29 min) 
+GC + Chromatin          9624 1811     419.83   2.1089 73.19   0.000999001 223.71 s (3.73 min)
+All                     9624 1811     430.11   2.0740 71.81   0.000999001 320.18 s (5.34 min)
+
+Total analysis runtime: 993.11 s (16.55 min)
+
+JSON result: results/P14/HTT_H3K4me3_factorial1000_c16.json
+CSV result: results/P14/HTT_H3K4me3_factorial1000_c16.csv
+Factorial effects: results/P14/HTT_H3K4me3_factorial1000_c16.effects.csv
+COMPLETED: HTT_H3K4me3
+SUCCESS: Full factorial effects generated: P14 / HTT_H3K4me3
+Finished: P14 / HTT_H3K4me3 at Sun Dec  6 10:23:54 PM CST 2026
+
+=======================================
+P14 production batch run complete
+Finished: Sun Dec  6 10:23:54 PM CST 2026
+=======================================

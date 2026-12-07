@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304379.bcm11
+Host:            n068
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P13 / SRX1025894_NT2_POS
+A: data/inputs/P13/SRX1025894.bed
+B: data/inputs/P13/hg38.rlfs.bed
+Chromatin: data/reference/hg38/P13_NT2D1_Segway_hg38.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N      Observed Expected log2FC Z-score P-value     Runtime               
+--------------------------------------------------------------------------------------------------
+Baseline                119972 47072    10844.76 2.1179 246.85  0.000999001 37.17 s               
+Mappability             119972 47072    13873.49 1.7625 189.91  0.000999001 241.21 s (4.02 min)   
+GC                      119972 47072    24936.35 0.9166 117.42  0.000999001 274.55 s (4.58 min)   
+Chromatin               119972 47072    18035.69 1.3840 157.12  0.000999001 430.42 s (7.17 min)   
+Mappability + GC        119972 47072    31270.63 0.5901 73.48   0.000999001 700.09 s (11.67 min)  
+Mappability + Chromatin 119972 47072    20726.33 1.1834 127.05  0.000999001 1507.70 s (25.13 min) 
+GC + Chromatin          119972 47072    28806.26 0.7085 91.65   0.000999001 3695.79 s (61.60 min) 
+All                     119972 47072    33431.61 0.4937 64.45   0.000999001 8062.59 s (134.38 min)
+
+Total analysis runtime: 14949.53 s (249.16 min)
+
+JSON result: results/P13/SRX1025894_NT2_POS_factorial1000_c16.json
+CSV result: results/P13/SRX1025894_NT2_POS_factorial1000_c16.csv
+Factorial effects: results/P13/SRX1025894_NT2_POS_factorial1000_c16.effects.csv
+COMPLETED: SRX1025894_NT2_POS
+SUCCESS: Full factorial effects generated: P13 / SRX1025894_NT2_POS
+Finished: P13 / SRX1025894_NT2_POS at Mon Dec  7 02:16:35 AM CST 2026
+
+=======================================
+P13 production batch run complete
+Finished: Mon Dec  7 02:16:35 AM CST 2026
+=======================================

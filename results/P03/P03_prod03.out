@@ -1,0 +1,127 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304376.bcm11
+Host:            n068
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P03 / 19_DNase_NADs
+A: data/inputs/P03/19_DNase.bed
+B: data/inputs/P03/hg38_im90_nads.bed
+Chromatin: data/reference/hg38/P03_IMR90_25state.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N     Observed Expected log2FC  Z-score P-value     Runtime            
+-----------------------------------------------------------------------------------------------
+Baseline                94185 23473    33491.06 -0.5128 -66.05  0.000999001 11.74 s            
+Mappability             94185 23473    41622.64 -0.8264 -122.15 0.000999001 125.15 s (2.09 min)
+GC                      94185 23473    34375.25 -0.5504 -72.03  0.000999001 147.19 s (2.45 min)
+Chromatin               94185 23473    22538.25 0.0586  7.03    0.000999001 143.36 s (2.39 min)
+Mappability + GC        94185 23473    40753.60 -0.7959 -110.87 0.000999001 465.48 s (7.76 min)
+Mappability + Chromatin 94185 23473    23978.64 -0.0307 -3.91   0.000999001 372.76 s (6.21 min)
+GC + Chromatin          -     -        -        -       -       -           FAILED             
+All                     -     -        -        -       -       -           FAILED             
+
+Total analysis runtime: 1265.70 s (21.09 min)
+
+Failed runs:
+
+GC + Chromatin: 
+regioneR backend failed:
+NULLSENS RANDOMIZER ERROR [PID 2559970]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2559964]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:44354433-44354832
+NULLSENS RANDOMIZER ERROR [PID 2559971]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:132448497-132448896
+Error in if (alt == "less") { : missing value where TRUE/FALSE needed
+Calls: capture.output -> withVisible -> <Anonymous>
+In addition: Warning messages:
+1: In mclapply(seq_len(ntimes), randomize_and_evaluate, ...) :
+  scheduled cores 13, 7, 14 encountered errors in user code, all values of the jobs will be affected
+2: In mean.default(rand.ev, na.rm = TRUE) :
+  argument is not numeric or logical: returning NA
+Execution halted
+
+
+All: 
+regioneR backend failed:
+NULLSENS RANDOMIZER ERROR [PID 2583252]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583259]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:132388097-132388296
+NULLSENS RANDOMIZER ERROR [PID 2583247]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:132388097-132388296
+NULLSENS RANDOMIZER ERROR [PID 2583248]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:44354433-44354832
+NULLSENS RANDOMIZER ERROR [PID 2583250]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583256]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583246]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr6:34235024-34235623
+NULLSENS RANDOMIZER ERROR [PID 2583260]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583258]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:132388097-132388296
+NULLSENS RANDOMIZER ERROR [PID 2583254]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583257]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583253]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583255]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:2749507-2749906
+NULLSENS RANDOMIZER ERROR [PID 2583249]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:932461-932860
+NULLSENS RANDOMIZER ERROR [PID 2583251]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr10:132388097-132388296
+NULLSENS RANDOMIZER ERROR [PID 2583245]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr17:44354433-44354832
+Error in if (alt == "less") { : missing value where TRUE/FALSE needed
+Calls: capture.output -> withVisible -> <Anonymous>
+In addition: Warning messages:
+1: In mclapply(seq_len(ntimes), randomize_and_evaluate, ...) :
+  all scheduled cores encountered errors in user code
+2: In mean.default(rand.ev, na.rm = TRUE) :
+  argument is not numeric or logical: returning NA
+Execution halted
+
+
+JSON result: results/P03/19_DNase_NADs_factorial1000_c16.json
+CSV result: results/P03/19_DNase_NADs_factorial1000_c16.csv
+COMPLETED: 19_DNase_NADs
+WARNING: Full factorial effects unavailable: P03 / 19_DNase_NADs
+Inspect results/P03/19_DNase_NADs_factorial1000_c16.json and results/P03/19_DNase_NADs_factorial1000_c16.csv for failed conditions.
+Finished: P03 / 19_DNase_NADs at Mon Dec  7 08:35:37 AM CST 2026
+
+=======================================
+P03 production batch run complete
+Finished: Mon Dec  7 08:35:37 AM CST 2026
+=======================================

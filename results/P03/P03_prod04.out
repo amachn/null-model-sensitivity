@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304377.bcm11
+Host:            n068
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P03 / 8_TxWk_NADs
+A: data/inputs/P03/8_TxWk.bed
+B: data/inputs/P03/hg38_im90_nads.bed
+Chromatin: data/reference/hg38/P03_IMR90_25state.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N     Observed Expected log2FC  Z-score P-value     Runtime                
+---------------------------------------------------------------------------------------------------
+Baseline                82394 2919     29380.60 -3.3313 -194.24 0.000999001 12.13 s                
+Mappability             82394 2919     36630.07 -3.6495 -231.79 0.000999001 204.75 s (3.41 min)    
+GC                      82394 2919     30608.94 -3.3904 -206.62 0.000999001 150.09 s (2.50 min)    
+Chromatin               82394 2919     3190.95  -0.1285 -5.00   0.000999001 143.84 s (2.40 min)    
+Mappability + GC        82394 2919     36231.33 -3.6337 -234.22 0.000999001 529.74 s (8.83 min)    
+Mappability + Chromatin 82394 2919     4047.05  -0.4714 -17.80  0.000999001 947.85 s (15.80 min)   
+GC + Chromatin          82394 2919     3182.94  -0.1249 -4.64   0.000999001 1804.94 s (30.08 min)  
+All                     82394 2919     4095.31  -0.4885 -18.71  0.000999001 10367.79 s (172.80 min)
+
+Total analysis runtime: 14161.14 s (236.02 min)
+
+JSON result: results/P03/8_TxWk_NADs_factorial1000_c16.json
+CSV result: results/P03/8_TxWk_NADs_factorial1000_c16.csv
+Factorial effects: results/P03/8_TxWk_NADs_factorial1000_c16.effects.csv
+COMPLETED: 8_TxWk_NADs
+SUCCESS: Full factorial effects generated: P03 / 8_TxWk_NADs
+Finished: P03 / 8_TxWk_NADs at Mon Dec  7 02:03:24 AM CST 2026
+
+=======================================
+P03 production batch run complete
+Finished: Mon Dec  7 02:03:24 AM CST 2026
+=======================================

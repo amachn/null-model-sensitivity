@@ -1,0 +1,89 @@
+analysis_type,null_model,null_model_label,status,mappability,gc,chromatin,n_regions,observed,expected,null_sd,log2_fold_change,z_score,p_value,genome,permutations,seed,cores,max_attempts,runtime_seconds,error
+factorial,baseline,Baseline,success,False,False,False,33723,9694,12033.319,90.0042888478711,-0.311870630327699,-25.9912,0.000999000999000999,hg38,1000,12345,16,10000,7.39,
+factorial,mappability,Mappability,success,True,False,False,33723,9694,15573.222,89.5201797282522,-0.683903472055635,-65.6748,0.000999000999000999,hg38,1000,12345,16,10000,98.777,
+factorial,gc,GC,success,False,True,False,33723,9694,9655.997,82.0188886116429,0.00566685463898804,0.4633,0.328671328671329,hg38,1000,12345,16,10000,109.376,
+factorial,chromatin,Chromatin,success,False,False,True,33723,9694,9336.645,80.9014587076217,0.0541878528473751,4.4172,0.000999000999000999,hg38,1000,12345,16,10000,126.146,
+factorial,mappability_gc,Mappability + GC,success,True,True,False,33723,9694,12394.525,88.7965325854518,-0.35453899592746,-30.4125,0.000999000999000999,hg38,1000,12345,16,10000,250.637,
+factorial,mappability_chromatin,Mappability + Chromatin,success,True,False,True,33723,9694,10842.924,85.9028493329734,-0.161589871607789,-13.3747,0.000999000999000999,hg38,1000,12345,16,10000,611.268,
+factorial,gc_chromatin,GC + Chromatin,failed,False,True,True,,,,,,,,hg38,1000,12345,16,10000,,"regioneR backend failed:
+NULLSENS RANDOMIZER ERROR [PID 2559786]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559776]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559788]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559775]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559785]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559789]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559784]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559783]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559780]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559781]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559782]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559779]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559774]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559787]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2559778]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+Error in if (alt == ""less"") { : missing value where TRUE/FALSE needed
+Calls: capture.output -> withVisible -> <Anonymous>
+In addition: Warning messages:
+1: In mclapply(seq_len(ntimes), randomize_and_evaluate, ...) :
+  scheduled cores 13, 3, 15, 2, 12, 16, 11, 10, 7, 8, 9, 6, 1, 14, 5 encountered errors in user code, all values of the jobs will be affected
+2: In mean.default(rand.ev, na.rm = TRUE) :
+  argument is not numeric or logical: returning NA
+Execution halted
+"
+factorial,all_three,All,failed,True,True,True,,,,,,,,hg38,1000,12345,16,10000,,"regioneR backend failed:
+NULLSENS RANDOMIZER ERROR [PID 2561908]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561905]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561910]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561899]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561907]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561914]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561900]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561911]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561912]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561906]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561904]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561902]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561901]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561913]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561909]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+NULLSENS RANDOMIZER ERROR [PID 2561903]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chrX:636066-637065
+Error in if (alt == ""less"") { : missing value where TRUE/FALSE needed
+Calls: capture.output -> withVisible -> <Anonymous>
+In addition: Warning messages:
+1: In mclapply(seq_len(ntimes), randomize_and_evaluate, ...) :
+  all scheduled cores encountered errors in user code
+2: In mean.default(rand.ev, na.rm = TRUE) :
+  argument is not numeric or logical: returning NA
+Execution halted
+"

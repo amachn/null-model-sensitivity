@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304382.bcm11
+Host:            n076
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P13 / SRX2675009_HEK293_NEG
+A: data/inputs/P13/SRX2675009.bed
+B: data/inputs/P13/hg38.rlfs.bed
+Chromatin: data/reference/hg38/P13_HEK293_Segway_hg38.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N Observed Expected log2FC Z-score P-value    Runtime            
+-----------------------------------------------------------------------------------------
+Baseline                3 3        0.18     4.0509 5.95    0.00599401 4.90 s             
+Mappability             3 3        0.22     3.7892 5.18    0.00799201 16.92 s            
+GC                      3 3        1.07     1.4928 2.02    0.0719281  117.78 s (1.96 min)
+Chromatin               3 3        0.43     2.8160 3.81    0.00899101 84.50 s (1.41 min) 
+Mappability + GC        3 3        1.30     1.2065 1.69    0.108891   99.92 s (1.67 min) 
+Mappability + Chromatin 3 3        0.49     2.6230 3.41    0.013986   120.45 s (2.01 min)
+GC + Chromatin          3 3        1.40     1.0985 1.67    0.116883   220.35 s (3.67 min)
+All                     3 3        1.59     0.9196 1.40    0.173826   241.84 s (4.03 min)
+
+Total analysis runtime: 906.66 s (15.11 min)
+
+JSON result: results/P13/SRX2675009_HEK293_NEG_factorial1000_c16.json
+CSV result: results/P13/SRX2675009_HEK293_NEG_factorial1000_c16.csv
+Factorial effects: results/P13/SRX2675009_HEK293_NEG_factorial1000_c16.effects.csv
+COMPLETED: SRX2675009_HEK293_NEG
+SUCCESS: Full factorial effects generated: P13 / SRX2675009_HEK293_NEG
+Finished: P13 / SRX2675009_HEK293_NEG at Sun Dec  6 10:22:43 PM CST 2026
+
+=======================================
+P13 production batch run complete
+Finished: Sun Dec  6 10:22:43 PM CST 2026
+=======================================

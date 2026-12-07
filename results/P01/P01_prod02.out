@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304370.bcm11
+Host:            n072
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P01 / piRNA_CpG
+A: data/inputs/P01/Bl-pirs-all-matches-hg18-6c-lifted-orig-hg38-2408-rem-random.bed
+B: data/inputs/P01/chr1-22.CpG.bed
+Chromatin: data/reference/hg38/P01_testis_ChromHMM15.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N    Observed Expected log2FC Z-score P-value     Runtime            
+---------------------------------------------------------------------------------------------
+Baseline                7221 1053     53.55    4.2975 140.51  0.000999001 3.75 s             
+Mappability             7221 1053     58.37    4.1731 130.56  0.000999001 26.62 s            
+GC                      7221 1053     46.73    4.4941 154.28  0.000999001 120.48 s (2.01 min)
+Chromatin               7221 1053     60.55    4.1203 162.26  0.000999001 70.28 s (1.17 min) 
+Mappability + GC        7221 1053     52.22    4.3339 141.55  0.000999001 136.97 s (2.28 min)
+Mappability + Chromatin 7221 1053     63.50    4.0516 160.37  0.000999001 157.21 s (2.62 min)
+GC + Chromatin          7221 1053     43.07    4.6116 182.83  0.000999001 327.40 s (5.46 min)
+All                     7221 1053     45.68    4.5269 173.43  0.000999001 412.81 s (6.88 min)
+
+Total analysis runtime: 1255.54 s (20.93 min)
+
+JSON result: results/P01/piRNA_CpG_factorial1000_c16.json
+CSV result: results/P01/piRNA_CpG_factorial1000_c16.csv
+Factorial effects: results/P01/piRNA_CpG_factorial1000_c16.effects.csv
+COMPLETED: piRNA_CpG
+SUCCESS: Full factorial effects generated: P01 / piRNA_CpG
+Finished: P01 / piRNA_CpG at Sun Dec  6 10:28:22 PM CST 2026
+
+=======================================
+P01 production batch run complete
+Finished: Sun Dec  6 10:28:22 PM CST 2026
+=======================================

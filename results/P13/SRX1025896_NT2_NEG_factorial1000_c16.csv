@@ -1,0 +1,9 @@
+analysis_type,null_model,null_model_label,status,mappability,gc,chromatin,n_regions,observed,expected,null_sd,log2_fold_change,z_score,p_value,genome,permutations,seed,cores,max_attempts,runtime_seconds,error
+factorial,baseline,Baseline,success,False,False,False,333,42,26.514,6.54068685877749,0.663634990962686,2.3676,0.017982017982018,hg38,1000,12345,16,10000,5.725,
+factorial,mappability,Mappability,success,True,False,False,333,42,31.165,7.61588975608082,0.430462615142601,1.4227,0.0899100899100899,hg38,1000,12345,16,10000,26.519,
+factorial,gc,GC,success,False,True,False,333,42,20.133,4.66401801712473,1.06082716493942,4.6884,0.000999000999000999,hg38,1000,12345,16,10000,142.634,
+factorial,chromatin,Chromatin,success,False,False,True,333,42,25.524,6.09036259318906,0.718534888759019,2.7053,0.012987012987013,hg38,1000,12345,16,10000,203.561,
+factorial,mappability_gc,Mappability + GC,success,True,True,False,333,42,23.037,4.94409497027263,0.866436474258894,3.8355,0.002997002997003,hg38,1000,12345,16,10000,101.621,
+factorial,mappability_chromatin,Mappability + Chromatin,success,True,False,True,333,42,27.567,6.46090196909489,0.607447054399577,2.2339,0.023976023976024,hg38,1000,12345,16,10000,525.408,
+factorial,gc_chromatin,GC + Chromatin,success,False,True,True,333,42,19.375,4.74835991916387,1.11619301750452,4.7648,0.000999000999000999,hg38,1000,12345,16,10000,404.594,
+factorial,all_three,All,success,True,True,True,333,42,21.199,5.0048423998611,0.986393116360838,4.1562,0.000999000999000999,hg38,1000,12345,16,10000,473.165,

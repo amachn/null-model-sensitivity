@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304371.bcm11
+Host:            n072
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P01 / miRNA_UTR3
+A: data/inputs/P01/BL-mirs-all-matches-hg38-coord-6c-2608.bed
+B: data/inputs/P01/chr1-22.3utr.bed
+Chromatin: data/reference/hg38/P01_testis_ChromHMM15.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:28 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N   Observed Expected log2FC Z-score P-value     Runtime            
+--------------------------------------------------------------------------------------------
+Baseline                470 269      5.88     5.5154 96.84   0.000999001 2.68 s             
+Mappability             470 269      7.06     5.2510 86.97   0.000999001 23.63 s            
+GC                      470 269      6.32     5.4125 92.44   0.000999001 116.33 s (1.94 min)
+Chromatin               470 269      7.90     5.0902 83.22   0.000999001 61.33 s (1.02 min) 
+Mappability + GC        470 269      7.69     5.1281 84.19   0.000999001 126.14 s (2.10 min)
+Mappability + Chromatin 470 269      9.01     4.8998 77.49   0.000999001 140.30 s (2.34 min)
+GC + Chromatin          470 269      8.07     5.0594 82.97   0.000999001 330.33 s (5.51 min)
+All                     470 269      9.20     4.8697 76.15   0.000999001 425.90 s (7.10 min)
+
+Total analysis runtime: 1226.65 s (20.44 min)
+
+JSON result: results/P01/miRNA_UTR3_factorial1000_c16.json
+CSV result: results/P01/miRNA_UTR3_factorial1000_c16.csv
+Factorial effects: results/P01/miRNA_UTR3_factorial1000_c16.effects.csv
+COMPLETED: miRNA_UTR3
+SUCCESS: Full factorial effects generated: P01 / miRNA_UTR3
+Finished: P01 / miRNA_UTR3 at Sun Dec  6 10:28:06 PM CST 2026
+
+=======================================
+P01 production batch run complete
+Finished: Sun Dec  6 10:28:06 PM CST 2026
+=======================================

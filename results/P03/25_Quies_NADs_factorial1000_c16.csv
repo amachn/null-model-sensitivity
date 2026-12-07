@@ -1,0 +1,50 @@
+analysis_type,null_model,null_model_label,status,mappability,gc,chromatin,n_regions,observed,expected,null_sd,log2_fold_change,z_score,p_value,genome,permutations,seed,cores,max_attempts,runtime_seconds,error
+factorial,baseline,Baseline,success,False,False,False,170239,45559,61735.085,204.899970162938,-0.438354547393561,-78.9463,0.000999000999000999,hg38,1000,12345,16,10000,30.365,
+factorial,mappability,Mappability,success,True,False,False,170239,45559,74433.607,199.301705262952,-0.708218068755443,-144.8789,0.000999000999000999,hg38,1000,12345,16,10000,642.639,
+factorial,gc,GC,success,False,True,False,170239,45559,63888.67,191.927338342413,-0.487824025822615,-95.5032,0.000999000999000999,hg38,1000,12345,16,10000,305.721,
+factorial,chromatin,Chromatin,success,False,False,True,170239,45559,87343.097,208.360412873109,-0.938957606043048,-200.5376,0.000999000999000999,hg38,1000,12345,16,10000,165.314,
+factorial,mappability_gc,Mappability + GC,success,True,True,False,170239,45559,73530.043,206.305805144296,-0.690597747734653,-135.5805,0.000999000999000999,hg38,1000,12345,16,10000,1835.937,
+factorial,mappability_chromatin,Mappability + Chromatin,success,True,False,True,170239,45559,92807.103,207.704071631666,-1.02649914550122,-227.478,0.000999000999000999,hg38,1000,12345,16,10000,1466.286,
+factorial,gc_chromatin,GC + Chromatin,success,False,True,True,170239,45559,85698.115,197.843032833205,-0.911527390559267,-202.8836,0.000999000999000999,hg38,1000,12345,16,10000,1112.026,
+factorial,all_three,All,failed,True,True,True,,,,,,,,hg38,1000,12345,16,10000,,"regioneR backend failed:
+NULLSENS RANDOMIZER ERROR [PID 3804235]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804229]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804236]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804242]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804233]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804230]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804241]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804237]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804232]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804240]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804234]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804239]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804238]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804231]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804243]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+NULLSENS RANDOMIZER ERROR [PID 3804244]: GC direct sampler could not find a valid proposal for 1 region(s).
+Failed region(s): chr9:43161187-60740219
+Error in if (alt == ""less"") { : missing value where TRUE/FALSE needed
+Calls: capture.output -> withVisible -> <Anonymous>
+In addition: Warning messages:
+1: In mclapply(seq_len(ntimes), randomize_and_evaluate, ...) :
+  all scheduled cores encountered errors in user code
+2: In mean.default(rand.ev, na.rm = TRUE) :
+  argument is not numeric or logical: returning NA
+Execution halted
+"

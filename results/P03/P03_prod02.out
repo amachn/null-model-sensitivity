@@ -1,0 +1,63 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304375.bcm11
+Host:            n083
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      81332e9edf408f043ceb7ea86488a1faa6a43d58
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P03 / 21_Het_NADs
+A: data/inputs/P03/21_Het.bed
+B: data/inputs/P03/hg38_im90_nads.bed
+Chromatin: data/reference/hg38/P03_IMR90_25state.bed
+Mappability: data/reference/hg38/workspace_umap36_ge1.0_minus_blacklist.bed.gz
+Genome: hg38
+Cores: 16
+Started: Sun Dec  6 10:04:27 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N     Observed Expected log2FC  Z-score P-value     Runtime               
+--------------------------------------------------------------------------------------------------
+Baseline                12308 8454     4381.03  0.9484  75.49   0.000999001 5.21 s                
+Mappability             12308 8454     5467.30  0.6288  55.60   0.000999001 73.65 s (1.23 min)    
+GC                      12308 8454     3611.12  1.2272  94.57   0.000999001 104.21 s (1.74 min)   
+Chromatin               12308 8454     8510.49  -0.0096 -1.11   0.136863    127.19 s (2.12 min)   
+Mappability + GC        12308 8454     4383.01  0.9477  78.30   0.000999001 165.18 s (2.75 min)   
+Mappability + Chromatin 12308 8454     9587.17  -0.1815 -25.92  0.000999001 484.49 s (8.07 min)   
+GC + Chromatin          12308 8454     8994.53  -0.0894 -11.43  0.000999001 1862.33 s (31.04 min) 
+All                     12308 8454     9929.89  -0.2321 -34.27  0.000999001 7324.66 s (122.08 min)
+
+Total analysis runtime: 10146.91 s (169.12 min)
+
+JSON result: results/P03/21_Het_NADs_factorial1000_c16.json
+CSV result: results/P03/21_Het_NADs_factorial1000_c16.csv
+Factorial effects: results/P03/21_Het_NADs_factorial1000_c16.effects.csv
+COMPLETED: 21_Het_NADs
+SUCCESS: Full factorial effects generated: P03 / 21_Het_NADs
+Finished: P03 / 21_Het_NADs at Mon Dec  7 12:56:27 AM CST 2026
+
+=======================================
+P03 production batch run complete
+Finished: Mon Dec  7 12:56:27 AM CST 2026
+=======================================
