@@ -16,7 +16,7 @@ withCallingHandlers(
   }),
   warning = function(w) {
     message <- conditionMessage(w)
-    
+
     if (
       grepl("replacing previous import", message, fixed = TRUE) &&
       grepl("makeNindexFromArrayViewport", message, fixed = TRUE) &&
@@ -59,7 +59,8 @@ randomize_function <- build_randomizer(
   refs         = config$references,
   regions      = regions_a,
   genome       = config$genome,
-  max_attempts = config$max_attempts
+  max_attempts = config$max_attempts,
+  diagnostics  = config$diagnostics
 )
 
 build_seconds <- proc.time()[["elapsed"]] - build_start
@@ -114,22 +115,33 @@ if (isTRUE(config$diagnostics)) {
 # write errors to stderr
 if (length(backend_output) > 0) { writeLines(backend_output, con = stderr()) }
 
-# write standardized output 
+# write standardized output
 result <- test[[1]]
 
 null_mean <- mean(result$permuted, na.rm = TRUE)
+
+# JSON has no native repr for NA/NaN or +/-Inf, so convert to NA_real_,
+# then we serialize those values as JSON null
+safe_number <- function(value) {
+  value <- as.numeric(value)
+
+  if (length(value) != 1L || !is.finite(value)) { return(NA_real_) }
+
+  value
+}
 
 # - this format allows the Python backend to unpack the JSON result with **
 output <- list(
   n_peaks            = length(regions_a),
   observed           = as.numeric(result$observed),
   permutation_values = as.numeric(result$permuted),
-  null_mean          = null_mean,
-  null_sd            = sd(result$permuted, na.rm = TRUE),
-  log2_fold_change   = log2(as.numeric(result$observed) / null_mean),
-  z_score            = as.numeric(result$zscore),
-  p_value            = as.numeric(result$pval),
+  null_mean          = safe_number(null_mean),
+  null_sd            = safe_number(sd(result$permuted, na.rm = TRUE)),
+  log2_fold_change   = safe_number(
+    log2(as.numeric(result$observed) / null_mean)),
+  z_score            = safe_number(result$zscore),
+  p_value            = safe_number(result$pval),
   runtime_seconds    = as.numeric(runtime_seconds)
 )
 
-cat(jsonlite::toJSON(output, auto_unbox = TRUE, digits = NA))
+cat(jsonlite::toJSON(output, auto_unbox = TRUE, digits = NA, na = "null"))

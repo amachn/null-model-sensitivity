@@ -11,29 +11,44 @@
 #   - validate enabled mappability, GC, and chromatin constraints
 #   - resample only failed regions until every region passes
 
-# runs every enabled per-region validator
-# - each validator must return exactly one T/F value for each candidate region:
-#   - TRUE = candidate satisfies the constraint
-#   - FALSE = candidate must be resampled
-# - a candidate is accepted only when it passes every enabled validator
-validate_candidates <- function(original, candidate, validators) {
+# run enabled validators on candidates that passed every previous validator
+# - original_indices maps each candidate back to its index in the complete
+#   original region set prepared by build_randomizer
+validate_candidates <- function(
+  original, candidate, original_indices, validators
+) {
+  if (length(original) != length(candidate) ||
+      length(original_indices) != length(candidate)) {
+    stop(
+      "Candidate validation requires matching original, candidate, ",
+      "and original-index vectors."
+    )
+  }
+
   valid <- rep(TRUE, length(candidate))
-  
+
   for (name in names(validators)) {
-    result <- validators[[name]](original, candidate)
-    
-    if (!is.logical(result) || length(result) != length(candidate)) {
+    # don't spend time evaluating later constraints on candidates that have
+    # already failed an earlier constraint
+    active <- which(valid)
+    if (length(active) == 0L) { break }
+
+    result <- validators[[name]](
+      original[active], candidate[active], original_indices[active]
+    )
+
+    if (!is.logical(result) || length(result) != length(active)) {
       stop(
-        "Null validator '", name, "' must return one TRUE/FALSE value ",
-        "per candidate region."
+        "Null validator '", name,
+        "' must return one TRUE/FALSE value per candidate region."
       )
     }
-    
+
     # an indeterminate result can't be accepted
     result[is.na(result)] <- FALSE
-    valid <- valid & result
+    valid[active] <- result
   }
-  
+
   valid
 }
 
@@ -57,25 +72,226 @@ validate_randomization <- function(original, randomized) {
   invisible(TRUE)
 }
 
+# prepare an interval workspace for exact-width random placement
+prepare_workspace_sampler <- function(workspace, genome_gr) {
+  workspace <- GenomicRanges::reduce(
+    GenomicRanges::intersect(workspace, genome_gr))
+  workspace <- workspace[GenomicRanges::width(workspace) > 0L]
+
+  if (length(workspace) == 0L) {
+    stop("Randomization workspace contains no usable sequence.")
+  }
+
+  workspace_widths <- as.numeric(GenomicRanges::width(workspace))
+  order_idx <- order(workspace_widths, decreasing = TRUE)
+
+  workspace <- workspace[order_idx]
+  workspace_widths <- workspace_widths[order_idx]
+
+  list(
+    chromosomes  = as.character(GenomicRanges::seqnames(workspace)),
+    starts       = as.integer(GenomicRanges::start(workspace)),
+    widths       = workspace_widths,
+    prefix_width = cumsum(workspace_widths),
+    max_width    = max(workspace_widths),
+    seqinfo      = GenomeInfoDb::seqinfo(genome_gr)
+  )
+}
+
+# fail immediately when an original region can't fit anywhere in a workspace
+preflight_workspace <- function(sampler, regions, label = "workspace") {
+  region_widths <- as.numeric(GenomicRanges::width(regions))
+  impossible <- which(region_widths > sampler$max_width)
+
+  if (length(impossible) == 0L) { return(invisible(TRUE)) }
+
+  failed_regions <- regions[impossible]
+  failed_labels <- paste0(
+    as.character(GenomicRanges::seqnames(failed_regions)), ":",
+    GenomicRanges::start(failed_regions), "-",
+    GenomicRanges::end(failed_regions),
+    " (", GenomicRanges::width(failed_regions), " bp)"
+  )
+
+  stop(
+    "Preflight failed: ", length(impossible),
+    " region(s) cannot fit anywhere in the ", label, ".\n",
+    "Longest contiguous allowed segment: ",
+    sampler$max_width, " bp.\n",
+    "Failed region(s): ",
+    paste(utils::head(failed_labels, 10L), collapse = ", "),
+    if (length(impossible) > 10L) " ..." else ""
+  )
+}
+
+# sample exact-width regions uniformly from all valid starts with input order
+propose_workspace <- function(sampler, regions) {
+  n_regions <- length(regions)
+  if (n_regions == 0L) { return(regions) }
+
+  region_widths <- as.numeric(GenomicRanges::width(regions))
+  chromosomes <- character(n_regions)
+  starts <- integer(n_regions)
+
+  # regions of the same width share the same eligible workspace intervals
+  width_groups <- split(seq_len(n_regions), region_widths)
+
+  for (indices in width_groups) {
+    region_width <- region_widths[indices[1]]
+
+    # sampler widths are sorted decreasingly
+    n_eligible <- findInterval(-region_width, -sampler$widths)
+    if (n_eligible < 1L) {
+      stop(
+        "Interval workspace-sampling error: no interval can fit a ",
+        region_width, " bp region."
+      )
+    }
+
+    eligible_total_width <- sampler$prefix_width[n_eligible]
+
+    # total number of valid exact-width start positions
+    total_placements <- eligible_total_width - n_eligible * (region_width - 1)
+    if (total_placements <= 0) {
+      stop(
+        "Interval workspace-sampling error: no valid start positions for ",
+        region_width, " bp."
+      )
+    }
+
+    expected_acceptance <- total_placements / eligible_total_width
+
+    # for small eligible pools, or when rejection would be inefficient,
+    # directly sample intervals proportional to their valid start counts
+    if (n_eligible <= 10000L || expected_acceptance < 0.25) {
+      placement_weights <- (
+        sampler$widths[seq_len(n_eligible)] -
+        region_width + 1
+      )
+
+      selected <- sample.int(
+        n_eligible,
+        size = length(indices),
+        replace = TRUE,
+        prob = placement_weights
+      )
+    } else {
+      # for large pools and relatively short regions:
+      # propose intervals proportional to interval length, then accept with
+      # probability (valid starts / interval length)
+      selected <- integer(length(indices))
+      pending <- seq_along(indices)
+
+      while (length(pending) > 0L) {
+        tickets <- stats::runif(length(pending)) * eligible_total_width
+
+        proposals <- findInterval(tickets, sampler$prefix_width) + 1L
+        proposal_widths <- sampler$widths[proposals]
+
+        accept_probability <- (
+          proposal_widths - region_width + 1
+        ) / proposal_widths
+
+        accepted <- stats::runif(length(pending)) < accept_probability
+
+        if (any(accepted)) {
+          selected[pending[accepted]] <- proposals[accepted]
+        }
+
+        pending <- pending[!accepted]
+      }
+    }
+
+    valid_start_counts <- sampler$widths[selected] - region_width + 1
+    offsets <- floor(stats::runif(length(indices)) * valid_start_counts)
+
+    chromosomes[indices] <- sampler$chromosomes[selected]
+    starts[indices] <- as.integer(sampler$starts[selected] + offsets)
+  }
+
+  GenomicRanges::GRanges(
+    seqnames = chromosomes,
+    ranges = IRanges::IRanges(
+      start = starts,
+      width = as.integer(region_widths)
+    ),
+    seqinfo = sampler$seqinfo
+  )
+}
+
 # build one randomization function for one null-model config
 # - `regions` is kept because it is the original region set
 #   - future impls may use it to precompute original-region properties once
 #     rather than repeatedly
 build_randomizer <- function(
-  config, refs, regions, genome, max_attempts = 10000L
+  config, refs, regions, genome, max_attempts = 10000L, diagnostics = FALSE
 ) {
-  if (max_attempts < 1L) { stop("max_attempts must be an integer >= 1.") }
-  
   # ----
-  # 1 -> prepare context and candidate validators
+  # 0 -> preflight checks
+  # ----
+  if (max_attempts < 1L) { stop("max_attempts must be an integer >= 1.") }
+
+  genome_gr <- as_genome_gr(genome)
+
+  # generic whole-genome sampler
+  # - this replaces regioneR::randomizeRegions for baseline/GC proposals so
+  #   retry batches always preserve one-to-one region order
+  genome_sampler <- prepare_workspace_sampler(
+    workspace = genome_gr,
+    genome_gr = genome_gr
+  )
+
+  preflight_workspace(
+    genome_sampler,
+    regions,
+    label = "genome"
+  )
+
+  # ----
+  # 1 -> prepare context, candidate validators, and diagnostics
   # ----
   # these context objects need to exist outside of their if statements
   mappability_context <- NULL
   chromatin_context <- NULL
-  
+
   # enabled null-model validators are stored here
   validators <- list()
-  
+
+  # diagnostic states are kept and reported here
+  diagnostic_state <- new.env(parent = emptyenv())
+  diagnostic_state$reported <- FALSE
+
+  emit_retry_diagnostics <- function(
+    attempts, initial_failed, generated_candidates
+  ) {
+    if (
+      !isTRUE(diagnostics) ||
+      isTRUE(diagnostic_state$reported) ||
+      length(attempts) == 0L
+    ) { return(invisible(NULL)) }
+
+    message("DIAGNOSTICS randomizer PID = ", Sys.getpid())
+
+    message(
+      "DIAGNOSTICS retry initial_failed = ",
+      initial_failed, " / ", length(attempts)
+    )
+
+    message("DIAGNOSTICS retry remaining_after_5 = ", sum(attempts > 5L))
+    message("DIAGNOSTICS retry remaining_after_25 = ", sum(attempts > 25L))
+    message("DIAGNOSTICS retry remaining_after_100 = ", sum(attempts > 100L))
+    message("DIAGNOSTICS retry remaining_after_500 = ", sum(attempts > 500L))
+
+    message("DIAGNOSTICS retry max_attempts_used = ", max(attempts))
+    message("DIAGNOSTICS retry logical_attempts = ", sum(attempts))
+
+    message("DIAGNOSTICS retry generated_candidates = ", generated_candidates)
+
+    diagnostic_state$reported <- TRUE
+
+    invisible(NULL)
+  }
+
   # ----
   # 2 -> prepare mappability filtering
   # ----
@@ -89,23 +305,41 @@ build_randomizer <- function(
     if (is.null(refs$mappability)) {
       stop("Mappability masking is enabled but no reference was provided.")
     }
-    
+
     mappability_context <- prepare_mappability(
       mappability_bed     = refs$mappability,
-      genome              = genome,
+      genome              = genome_gr,
       threshold           = config$mappability$threshold,
       inclusion_workspace = config$mappability$inclusion_workspace
     )
-    
-    validators$mappability <- function(original, candidate) {
+
+    mappability_original_bp <- mappable_bp(mappability_context, regions)
+    mappability_widths <- as.numeric(GenomicRanges::width(regions))
+
+    mappability_delta_bp <- config$mappability$tolerance * mappability_widths
+
+    # convert the fraction tolerance into the exact integer base-count range
+    # accepted for each original region
+    mappability_min_bp <- pmax(
+      0,
+      ceiling(mappability_original_bp - mappability_delta_bp - 1e-9)
+    )
+
+    mappability_max_bp <- pmin(
+      mappability_widths,
+      floor(mappability_original_bp + mappability_delta_bp + 1e-9)
+    )
+
+    validators$mappability <- function(original, candidate, original_indices) {
       validate_mappability(
         context   = mappability_context,
-        original  = original,
-        candidate = candidate
+        candidate = candidate,
+        min_bp    = mappability_min_bp[original_indices],
+        max_bp    = mappability_max_bp[original_indices]
       )
     }
   }
-  
+
   # ----
   # 3 -> prepare GC matching
   # ----
@@ -119,52 +353,21 @@ build_randomizer <- function(
       flank     = config$gc$flank,
       max_n     = config$gc$max_n
     )
-    
+
     # original regions never change between permutations, so calculate
     # their GC content only one time
     gc_original_content <- gc_content(gc_context, regions)
-    
-    # validators don't always receive the full original region set
-    # - may receive only A[failed], and batched retries can contain multiple
-    #   copies of the same original region
-    # - this creates a stable key for each prepared region so those 
-    #   subsets/copies can be mapped back
-    gc_original_keys <- paste(
-      as.character(GenomicRanges::seqnames(regions)),
-      GenomicRanges::start(regions),
-      GenomicRanges::end(regions),
-      sep = ":"
-    )
-    
-    validators$gc <- function(original, candidate) {
-      # build the same coordinate-based keys for the original regions in this
-      # particular validation call
-      original_keys <- paste(
-        as.character(GenomicRanges::seqnames(original)),
-        GenomicRanges::start(original),
-        GenomicRanges::end(original),
-        sep = ":"
-      )
-      
-      # map each region back to its position in the complete original set
-      original_indices <- match(original_keys, gc_original_keys)
-      
-      if (anyNA(original_indices)) {
-        stop(
-          "GC validator received an original region that couldn't be mapped ",
-          "back to the prepared region set."
-        )
-      }
 
+    validators$gc <- function(original, candidate, original_indices) {
       validate_gc(
-        context     = gc_context, 
+        context     = gc_context,
         original    = original,
         candidate   = candidate,
         original_gc = gc_original_content$gc[original_indices]
       )
     }
   }
-  
+
   # ----
   # 4 -> prepare chromatin-context matching
   # ----
@@ -174,16 +377,16 @@ build_randomizer <- function(
     if (is.null(refs$chromatin)) {
       stop("Chromatin matching is enabled but no reference was provided.")
     }
-    
+
     chromatin_context <- prepare_chromatin(
-      refs$chromatin, genome,
+      refs$chromatin, genome_gr,
       padding   = config$chromatin$padding,
       label_col = config$chromatin$label_col,
       priority  = config$chromatin$priority
     )
-    
+
     # keep validation even though the proposer is already chromatin-aware.
-    validators$chromatin <- function(original, candidate) {
+    validators$chromatin <- function(original, candidate, original_indices) {
       validate_chromatin(
         context   = chromatin_context,
         original  = original,
@@ -192,26 +395,40 @@ build_randomizer <- function(
       )
     }
   }
-  
+
+  # ----
+  # 4b -> GC sampler
+  # ----
+  gc_proposal_sampler <- NULL
+  gc_exact_sampler <- NULL
+  if (isTRUE(config$gc$enabled) &&
+      exists("make_gc_exact_sampler", mode = "function")) {
+    other <- validators[setdiff(names(validators), "gc")]
+    extra <- if (length(other) > 0L) {
+      function(original, candidate, original_indices) {
+        validate_candidates(original, candidate, original_indices, other)
+      }
+    } else NULL
+    gc_exact_sampler <- make_gc_exact_sampler(
+      gc_context, genome_gr, NULL, extra = extra, regions = regions
+    )
+    gc_proposal_sampler <- make_gc_proposal_sampler(genome_gr, NULL)
+  }
+
   # ----
   # 5 -> define the randomization proposer
   # ----
   propose <- function(A, genome, ...) {
-    # chromatin has its own state-aware proposal mechanism
+    if (!is.null(gc_proposal_sampler)) {
+      return(gc_proposal_sampler(A))
+    }
     if (!is.null(chromatin_context)) {
       return(propose_chromatin(chromatin_context, A))
     }
-    
-    # otherwise, use regioneR's normal exact-width randomization
-    args <- list(...)
-    args$mask <- NULL # ignore any externally supplied mask
-    
-    do.call(
-      regioneR::randomizeRegions,
-      c(list(A = A, genome = genome, mask = NA), args)
-    )
+
+    propose_workspace(genome_sampler, A)
   }
-  
+
   # everything above happens ONCE when the analysis is constructed
   # ----
   # 6 -> return the regioneR-compatible randomization closure
@@ -223,136 +440,168 @@ build_randomizer <- function(
     # -----
     randomized <- propose(A = A, genome = genome, ...)
     validate_randomization(A, randomized)
-    
+
     # -----
     # 6B -> if no region-specific constraints are enabled, finish here
     # -----
     if (length(validators) == 0L) {
       return(randomized)
     }
-    
+
+
     # -----
     # 6C -> check the first set of proposals
     # -----
     valid <- validate_candidates(
-      original = A, candidate = randomized, validators = validators
+      original         = A,
+      candidate        = randomized,
+      original_indices = seq_along(A),
+      validators       = validators
     )
-    
+
     # initial proposal counts as attempt 1
     attempts <- rep(1L, length(A))
-    
+
+    initial_failed <- sum(!valid)
+
+    # actual # of candidates generated/evaluated, including ones later
+    # in a batch that occur after its first successful proposal
+    generated_candidates <- length(A)
+
     # -----
     # 6D -> resample only failed candidates
     # -----
     while(any(!valid)) {
       failed <- which(!valid)
-      
+
       # number of attempts each failed region still has available
       remaining <- max_attempts - attempts[failed]
-      
-      # stop before making another proposal for regions that have already 
+
+      # stop before making another proposal for regions that have already
       # reached the allowed attempt count
       exceeded <- failed[remaining <= 0L]
+      if (length(exceeded) > 0L && !is.null(gc_exact_sampler)) {
+        for (i in exceeded) {
+          for (try in seq_len(50L)) {
+            cand <- gc_exact_sampler(A[i])
+            if (is.null(cand)) break
+            if (validate_candidates(A[i], cand, i, validators)) {
+              randomized[i] <- cand
+              valid[i] <- TRUE
+              break
+            }
+          }
+        }
+        failed <- which(!valid)
+        if (length(failed) == 0L) break
+        remaining <- max_attempts - attempts[failed]
+        exceeded <- failed[remaining <= 0L]
+      }
+
       if (length(exceeded) > 0L) {
         failed_regions <- A[exceeded]
-        
+
         failed_labels <- paste0(
           as.character(GenomicRanges::seqnames(failed_regions)), ":",
           GenomicRanges::start(failed_regions), "-",
           GenomicRanges::end(failed_regions)
         )
-        
+
+        emit_retry_diagnostics(attempts, initial_failed, generated_candidates)
+
         stop(
-          "Unable to place ", length(exceeded), " region(s) after ",
-          max_attempts, " attempts under the requested null-model constraints.",
+          "Unable to place ", length(exceeded),
+          " region(s) after ", max_attempts,
+          " attempts under the requested null-model constraints.",
           "\nFailed region(s): ",
           paste(utils::head(failed_labels, 10L), collapse = ", "),
           if (length(exceeded) > 10L) " ..." else ""
         )
       }
-      
-      # number of proposals generated for each currently failed region
+
+      # use small batches for the easy majority, then increasingly large
+      # vectorized batches for the rejection-sampling tail
       batch_sizes <- ifelse(
-        attempts[failed] < 25L, # if <25 attempts, only 1 proposal
-        1L,
+        attempts[failed] < 5L,
+        4L,
         ifelse(
-          attempts[failed] < 100L, # if <100 attempts, 8 proposals
+          attempts[failed] < 25L,
           8L,
           ifelse(
-            attempts[failed] < 500L, # if <500 attempts, 32 proposals
+            attempts[failed] < 100L,
             32L,
-            64L # otherwise, 64 proposals at a time
+            ifelse(
+              attempts[failed] < 500L,
+              64L,
+              128L
+            )
           )
         )
       )
+
+      # number of proposals generated for each currently failed region
       batch_sizes <- pmin(batch_sizes, remaining)
-      
-      # repeat each failed original region batch_sizes[i] times
-      source_indices <- rep(failed, times = batch_sizes)
+
+      # group index within `failed`
+      group_indices <- rep(seq_along(failed), times = batch_sizes)
+
+      # original A index corresponding to every generated candidate
+      source_indices <- failed[group_indices]
+
+      # position of each proposal in its original region's rejection sequence
+      position_in_group <- sequence(batch_sizes)
+
       batch_original <- A[source_indices]
-      
+
       # generate all retry candidates in one proposal call
       replacements <- propose(A = batch_original, genome = genome, ...)
       validate_randomization(batch_original, replacements)
-      
+
+      generated_candidates <- generated_candidates + length(replacements)
+
       # test the replacement candidates against every enabled constraint
       replacement_valid <- validate_candidates(
-        original = batch_original,
-        candidate = replacements,
-        validators = validators
+        original         = batch_original,
+        candidate        = replacements,
+        original_indices = source_indices,
+        validators       = validators
       )
-      
-      # collect successful mappings first instead of modifying the randomized
-      # GRanges once per accepted region
-      accepted_original <- integer(length(failed))
-      accepted_replacement <- integer(length(failed))
-      attempt_increments <- integer(length(failed))
-      
-      n_accepted <- 0L
-      offset <- 0L
-      
-      for (group_idx in seq_along(failed)) {
-        batch_size <- batch_sizes[group_idx]
-        
-        # candidates belonging to this one original region
-        candidate_indices <- seq.int(offset + 1L, offset + batch_size)
-        offset <- offset + batch_size
-        
-        valid_positions <- which(replacement_valid[candidate_indices])
-        
-        if (length(valid_positions) > 0L) {
-          # rejection sampling stops at the first successful proposal
-          first_valid <- valid_positions[1]
-          n_accepted <- n_accepted + 1L
-          
-          accepted_original[n_accepted] <- failed[group_idx]
-          accepted_replacement[n_accepted] <- candidate_indices[first_valid]
-          attempt_increments[group_idx] <- first_valid
-        } else {
-          # every proposal in this batch failed
-          attempt_increments[group_idx] <- batch_size
-        }
+
+      # assume every region consumed the entire batch unless a valid
+      # proposal occurred earlier
+      attempt_increments <- batch_sizes
+
+      valid_replacement_indices <- which(replacement_valid)
+
+      if (length(valid_replacement_indices) > 0L) {
+        valid_groups <- group_indices[valid_replacement_indices]
+
+        # because proposals are stored in rejection-sampling order within each
+        # group, the first occurrence is the first successful proposal
+        first_success <- !duplicated(valid_groups)
+
+        accepted_groups <- valid_groups[first_success]
+        accepted_replacements <- valid_replacement_indices[first_success]
+
+        attempt_increments[accepted_groups] <-
+          position_in_group[accepted_replacements]
+
+        accepted_originals <- failed[accepted_groups]
+
+        randomized[accepted_originals] <- replacements[accepted_replacements]
+        valid[accepted_originals] <- TRUE
       }
-      
-      # update attempt counts in one vectorized operation
+
       attempts[failed] <- attempts[failed] + attempt_increments
-      
-      # perform one GRanges replacement for all successes in this retry cycle
-      if (n_accepted > 0L) {
-        accepted_indices <- seq_len(n_accepted)
-        original_indices <- accepted_original[accepted_indices]
-        replacement_indices <- accepted_replacement[accepted_indices]
-        
-        randomized[original_indices] <- replacements[replacement_indices]
-        valid[original_indices] <- TRUE
-      }
     }
-    
+
     # -----
     # 6E -> final invariant check and return
     # -----
+    emit_retry_diagnostics(attempts, initial_failed, generated_candidates)
+
     validate_randomization(A, randomized)
-    
+
     randomized
   }
 }
