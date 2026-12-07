@@ -41,6 +41,7 @@ class GCConfig:
 class MappabilityConfig:
     enabled: bool = False
     threshold: float | None = None
+    tolerance: float = 0.05
 
     # False -> reference contains forbidden/excluded regions
     # True -> reference contains allowed workspace; its complement becomes the forbidden mask
@@ -83,14 +84,14 @@ class AnalysisRequest:
 class AnalysisResult:
     n_peaks: int
     observed: float
-    permutation_values: list[float]
+    permutation_values: list[float | None]
 
-    null_mean: float
-    null_sd: float
+    null_mean: float | None
+    null_sd: float | None
 
-    log2_fold_change: float
-    z_score: float
-    p_value: float
+    log2_fold_change: float | None
+    z_score: float | None
+    p_value: float | None
 
     runtime_seconds: float
 

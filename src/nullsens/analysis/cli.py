@@ -47,6 +47,9 @@ def add_analysis_arguments(parser, enable_flags: bool) -> None:
     parser.add_argument("--mappability-reference", type=Path, help="Path to the mappability reference file")
     parser.add_argument("--mappability-threshold", type=float, default=MappabilityConfig().threshold,
                         help=f"Optional mappability score threshold (default: no threshold)")
+    parser.add_argument("--mappability-tolerance", type=float, default=MappabilityConfig().tolerance,
+                        help=f"Maximum allowed difference in mappable fraction "
+                             f"(default: {MappabilityConfig().tolerance})")
     parser.add_argument("--mappability-inclusion-workspace", action="store_true",
                         help="Treat the mappability workspace as allowed regions rather than excluded")
 
@@ -83,6 +86,7 @@ def build_analysis_request(args) -> AnalysisRequest:
         mappability=MappabilityConfig(
             enabled=getattr(args, "mappability", False), # factorial ignores enable/disable flags
             threshold=args.mappability_threshold,
+            tolerance=args.mappability_tolerance,
             inclusion_workspace=args.mappability_inclusion_workspace,
         ),
         gc=GCConfig(
@@ -129,7 +133,7 @@ def analyze_command(args):
         result = run_analysis(request)
     except (FileNotFoundError, RuntimeError, ValueError) as ex:
         print(f"Error: {ex}")
-        return
+        raise SystemExit(1)
 
     print_analysis_result(result)
 
@@ -138,7 +142,7 @@ def analyze_command(args):
             json_path, csv_path = write_analysis_outputs(args.output_prefix, request, result)
         except OSError as ex:
             print(f"\nError writing results: {ex}")
-            return
+            raise SystemExit(1)
 
         print(f"\nJSON result: {json_path}")
         print(f"CSV result: {csv_path}")
@@ -152,7 +156,7 @@ def factorial_command(args):
         result = run_factorial(request, progress=print_factorial_progress)
     except (FileNotFoundError, RuntimeError, ValueError) as ex:
         print(f"Error: {ex}")
-        return
+        raise SystemExit(1)
 
     print_factorial_result(result)
 
@@ -161,7 +165,7 @@ def factorial_command(args):
             json_path, csv_path, effects_path = write_factorial_outputs(args.output_prefix, request, result)
         except OSError as ex:
             print(f"\nError writing results: {ex}")
-            return
+            raise SystemExit(1)
 
         print(f"\nJSON result: {json_path}")
         print(f"CSV result: {csv_path}")

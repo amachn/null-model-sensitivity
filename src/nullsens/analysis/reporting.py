@@ -73,6 +73,14 @@ def _clean_number(value):
     return value
 
 
+# format nullable summary statistics for terminal output
+def _format_number(value: float | None, spec: str) -> str:
+    if value is None:
+        return "NA"
+
+    return format(value, spec)
+
+
 # normalize the user-provided output prefix and create its parent directory
 def _normalize_output_prefix(prefix: Path) -> Path:
     prefix = Path(prefix)
@@ -165,7 +173,7 @@ def calculate_factorial_effects(factorial: FactorialResult) -> list[dict] | None
     for run in factorial.runs:
         result = run.result
 
-        if result is None:
+        if result is None or result.log2_fold_change is None:
             return None
 
         cells.append((run.condition, result.log2_fold_change))
@@ -354,11 +362,11 @@ def print_analysis_result(result: AnalysisResult) -> None:
     print("Analysis complete.\n")
     print(f"Regions analyzed: {result.n_peaks}")
     print(f"Observed overlap: {result.observed:g}")
-    print(f"Expected overlap: {result.null_mean:.4f}")
-    print(f"Log2 fold change: {result.log2_fold_change:.4f}")
-    print(f"Null SD: {result.null_sd:.4f}")
-    print(f"Z-score: {result.z_score:.4f}")
-    print(f"P-value: {result.p_value:.6g}")
+    print(f"Expected overlap: {_format_number(result.null_mean, '.4f')}")
+    print(f"Log2 fold change: {_format_number(result.log2_fold_change, '.4f')}")
+    print(f"Null SD: {_format_number(result.null_sd, '.4f')}")
+    print(f"Z-score: {_format_number(result.z_score, '.4f')}")
+    print(f"P-value: {_format_number(result.p_value, '.6g')}")
     print(f"Runtime: {format_runtime(result)}")
 
 
@@ -389,10 +397,10 @@ def print_factorial_result(factorial: FactorialResult) -> None:
             label,
             str(result.n_peaks),
             f"{result.observed:g}",
-            f"{result.null_mean:.2f}",
-            f"{result.log2_fold_change:.4f}",
-            f"{result.z_score:.2f}",
-            f"{result.p_value:.6g}",
+            _format_number(result.null_mean, ".2f"),
+            _format_number(result.log2_fold_change, ".4f"),
+            _format_number(result.z_score, ".2f"),
+            _format_number(result.p_value, ".6g"),
             format_runtime(result),
         ))
 
