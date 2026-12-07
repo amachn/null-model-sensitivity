@@ -1,0 +1,158 @@
+#!/bin/bash
+
+# =======================
+# EDIT THESE FOR EACH JOB
+# =======================
+
+#PBS -N P14_prod02
+#PBS -l nodes=1:ppn=16
+#PBS -l mem=64gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o results/P14/P14_prod02.out
+
+# ===========
+# ENVIRONMENT
+# ===========
+
+set -euo pipefail
+
+source ~/.nullsens_env
+
+cd "$PBS_O_WORKDIR"
+
+CORES=$(wc -l < "$PBS_NODEFILE")
+
+PERMUTATIONS=1000
+MAX_ATTEMPTS=10000
+SEED=12345
+
+# ================
+# PRODUCTION CHECK
+# ================
+
+# refuse to run production analyses from modified tracked code
+if ! git -C "$NULLSENS_ROOT" diff --quiet ||
+   ! git -C "$NULLSENS_ROOT" diff --cached --quiet; then
+    echo "ERROR: Repository contains uncommitted tracked changes."
+    echo "Commit or revert them before running production."
+    exit 1
+fi
+
+# ================
+# FACTORIAL RUNNER
+# ================
+
+run_factorial() {
+    local label="$1"
+    local regions_a="$2"
+    local regions_b="$3"
+    local chromatin_ref="$4"
+    local genome="$5"
+    local map_ref="$6"
+    local paper="$7"
+
+    local prefix="results/${paper}/${label}_factorial1000_c16"
+    mkdir -p "results/${paper}"
+
+    for path in "$regions_a" "$regions_b" "$chromatin_ref" "$map_ref"; do
+        if [[ ! -s "$path" ]]; then
+            echo "ERROR: Missing or empty input: $path"
+            exit 1
+        fi
+    done
+
+    if [[ -e "${prefix}.json" || -e "${prefix}.csv" || -e "${prefix}.effects.csv" ]]; then
+        echo "ERROR: Refusing to overwrite existing production result: $prefix"
+        exit 1
+    fi
+
+    echo
+    echo "======================================="
+    echo "Running: $paper / $label"
+    echo "A: $regions_a"
+    echo "B: $regions_b"
+    echo "Chromatin: $chromatin_ref"
+    echo "Mappability: $map_ref"
+    echo "Genome: $genome"
+    echo "Cores: $CORES"
+    echo "Started: $(date)"
+    echo "======================================="
+
+    if nullsens factorial \
+        "$regions_a" \
+        "$regions_b" \
+        --genome "$genome" \
+        --cores "$CORES" \
+        --permutations "$PERMUTATIONS" \
+        --max-attempts "$MAX_ATTEMPTS" \
+        --seed "$SEED" \
+        --diagnostics \
+        --mappability-reference "$map_ref" \
+        --gc-tolerance 0.1 \
+        --gc-flank 0 \
+        --gc-max-n 0.1 \
+        --chromatin-reference "$chromatin_ref" \
+        --chromatin-label-col class \
+        --chromatin-priority PLS pELS dELS CTCF-only DNase-H3K4me3 DNase-only Low-DNase \
+        --output-prefix "$prefix"; then
+        echo "COMPLETED: $label"
+    else
+        status=$?
+        echo "FAILED: $label (exit code $status)" >&2
+    fi
+
+    if [[ ! -s "${prefix}.json" || ! -s "${prefix}.csv" ]]; then
+        echo "ERROR: Missing analysis outputs: $paper / $label" >&2
+    elif [[ ! -s "${prefix}.effects.csv" ]]; then
+        echo "WARNING: Full factorial effects unavailable: $paper / $label"
+        echo "Inspect ${prefix}.json and ${prefix}.csv for failed conditions."
+    else
+        echo "SUCCESS: Full factorial effects generated: $paper / $label"
+    fi
+
+    echo "Finished: $paper / $label at $(date)"
+}
+
+# ===============
+# JOB INFORMATION
+# ===============
+
+echo "======================================="
+echo "nullsens production batch"
+echo "======================================="
+echo "Job ID:          ${PBS_JOBID:-unknown}"
+echo "Host:            $(hostname)"
+echo "Working dir:     $(pwd)"
+echo "Allocated cores: $CORES"
+echo "Git branch:      $(git -C "$NULLSENS_ROOT" branch --show-current)"
+echo "Git commit:      $(git -C "$NULLSENS_ROOT" rev-parse HEAD)"
+echo "Git tag:         $(git -C "$NULLSENS_ROOT" describe --tags --exact-match HEAD 2>/dev/null || echo none)"
+echo "Python:          $(python --version 2>&1)"
+echo "R:               $(Rscript --version 2>&1)"
+echo "Permutations:    $PERMUTATIONS"
+echo "Max attempts:    $MAX_ATTEMPTS"
+echo "Seed:            $SEED"
+echo "Started:         $(date)"
+echo "======================================="
+echo
+
+# ========
+# ANALYSIS
+# ========
+
+MAP="data/reference/mm10/mm10-blacklist.v2.bed"
+CHROM="data/reference/mm10/ENCFF252YVM.bed"
+HTT="data/inputs/P14/Htt_ChIPSeq.downsample_30000000.filtered_p1e3.merged_peaks.any_2_samples.final.non_blacklisted.bed"
+
+run_factorial "HTT_H3K4me3"  "$HTT" "data/inputs/P14/H3K4me3_Striata.bed"  "$CHROM" mm10 "$MAP" P14
+
+# ====
+# DONE
+# ====
+
+echo
+echo "======================================="
+echo "P14 production batch run complete"
+echo "Finished: $(date)"
+echo "======================================="
