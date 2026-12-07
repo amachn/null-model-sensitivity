@@ -118,6 +118,18 @@ if (length(backend_output) > 0) { writeLines(backend_output, con = stderr()) }
 # write standardized output
 result <- test[[1]]
 
+# reject incomplete or invalid permutation results
+if (
+  !is.numeric(result$permuted) ||
+  length(result$permuted) != config$permutations ||
+  any(!is.finite(result$permuted))
+) {
+  stop(
+    "Permutation test returned incomplete or invalid results. ",
+    "Expected ", config$permutations, " finite permutation values."
+  )
+}
+
 null_mean <- mean(result$permuted, na.rm = TRUE)
 
 # JSON has no native repr for NA/NaN or +/-Inf, so convert to NA_real_,
