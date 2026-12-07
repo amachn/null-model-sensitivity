@@ -87,7 +87,6 @@ run_factorial() {
         --permutations "$PERMUTATIONS" \
         --max-attempts "$MAX_ATTEMPTS" \
         --seed "$SEED" \
-        --diagnostics \
         --mappability-reference "$map_ref" \
         --gc-tolerance 0.1 \
         --gc-flank 0 \
