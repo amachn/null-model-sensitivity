@@ -1,0 +1,58 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304844.bcm11
+Host:            n094
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      21c75068f14220b7d88a3dce75be6fed07a6ad0a
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Mon Dec  7 04:51:45 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P05 / IBD_STC_neuron
+A: data/inputs/P05/IBD_variants.bed
+B: data/inputs/P05/STC_neuron.bed
+Chromatin: data/reference/hg19/P05_E073_15_coreMarks_mnemonics.bed.gz
+Mappability: data/reference/hg19/hg19-blacklist.v2.bed.gz
+Genome: hg19
+Cores: 16
+Started: Mon Dec  7 04:51:45 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N    Observed Expected log2FC  Z-score P-value   Runtime            
+--------------------------------------------------------------------------------------------
+Baseline                2766 29       27.43    0.0805  0.30    0.415584  2.70 s             
+Mappability             2766 29       29.40    -0.0196 -0.07   0.508492  17.35 s            
+GC                      2766 29       30.89    -0.0913 -0.34   0.410589  62.70 s (1.04 min) 
+Chromatin               2766 29       38.81    -0.4204 -1.70   0.0589411 63.53 s (1.06 min) 
+Mappability + GC        2766 29       31.07    -0.0997 -0.39   0.3996    91.63 s (1.53 min) 
+Mappability + Chromatin 2766 29       39.78    -0.4561 -1.84   0.031968  114.02 s (1.90 min)
+GC + Chromatin          2766 29       40.24    -0.4724 -1.85   0.027972  302.58 s (5.04 min)
+All                     2766 29       39.77    -0.4556 -1.80   0.040959  422.56 s (7.04 min)
+
+Total analysis runtime: 1077.07 s (17.95 min)
+
+JSON result: results/P05/IBD_STC_neuron_factorial1000_c16.json
+CSV result: results/P05/IBD_STC_neuron_factorial1000_c16.csv
+Factorial effects: results/P05/IBD_STC_neuron_factorial1000_c16.effects.csv
+COMPLETED: IBD_STC_neuron
+SUCCESS: Full factorial effects generated: P05 / IBD_STC_neuron
+Finished: P05 / IBD_STC_neuron at Mon Dec  7 05:13:34 PM CST 2026

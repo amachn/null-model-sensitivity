@@ -1,0 +1,58 @@
+=======================================
+nullsens production batch
+=======================================
+Job ID:          304845.bcm11
+Host:            n090
+Working dir:     /data/bentonm_shared/null_model_sensitivity
+Allocated cores: 16
+Git branch:      main
+Git commit:      21c75068f14220b7d88a3dce75be6fed07a6ad0a
+Git tag:         none
+Python:          Python 3.14.6
+R:               Rscript (R) version 4.5.2 (2025-10-31)
+Permutations:    1000
+Max attempts:    10000
+Seed:            12345
+Started:         Mon Dec  7 05:03:44 PM CST 2026
+=======================================
+
+
+=======================================
+Running: P05 / PEF_STC_neuron
+A: data/inputs/P05/PEF_variants.bed
+B: data/inputs/P05/STC_neuron.bed
+Chromatin: data/reference/hg19/P05_E073_15_coreMarks_mnemonics.bed.gz
+Mappability: data/reference/hg19/hg19-blacklist.v2.bed.gz
+Genome: hg19
+Cores: 16
+Started: Mon Dec  7 05:03:44 PM CST 2026
+=======================================
+[1/8] Running Baseline...
+[2/8] Running Mappability...
+[3/8] Running GC...
+[4/8] Running Chromatin...
+[5/8] Running Mappability + GC...
+[6/8] Running Mappability + Chromatin...
+[7/8] Running GC + Chromatin...
+[8/8] Running All...
+Factorial analysis complete.
+
+Null model              N    Observed Expected log2FC  Z-score P-value  Runtime            
+-------------------------------------------------------------------------------------------
+Baseline                2568 26       25.47    0.0298  0.11    0.487512 3.16 s             
+Mappability             2568 26       27.50    -0.0808 -0.29   0.433566 16.34 s            
+GC                      2568 26       28.25    -0.1200 -0.41   0.373626 66.54 s (1.11 min) 
+Chromatin               2568 26       22.34    0.2191  0.81    0.228771 62.96 s (1.05 min) 
+Mappability + GC        2568 26       28.45    -0.1299 -0.46   0.357642 96.75 s (1.61 min) 
+Mappability + Chromatin 2568 26       23.65    0.1367  0.50    0.334665 105.93 s (1.77 min)
+GC + Chromatin          2568 26       24.02    0.1145  0.42    0.372627 273.15 s (4.55 min)
+All                     2568 26       24.17    0.1051  0.38    0.377622 367.43 s (6.12 min)
+
+Total analysis runtime: 992.27 s (16.54 min)
+
+JSON result: results/P05/PEF_STC_neuron_factorial1000_c16.json
+CSV result: results/P05/PEF_STC_neuron_factorial1000_c16.csv
+Factorial effects: results/P05/PEF_STC_neuron_factorial1000_c16.effects.csv
+COMPLETED: PEF_STC_neuron
+SUCCESS: Full factorial effects generated: P05 / PEF_STC_neuron
+Finished: P05 / PEF_STC_neuron at Mon Dec  7 05:25:33 PM CST 2026
